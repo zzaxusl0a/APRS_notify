@@ -1,6 +1,6 @@
 import os
 import json
-import urllib
+import urllib.parse
 import logging
 import base64
 import hmac

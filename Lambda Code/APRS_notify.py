@@ -266,7 +266,7 @@ def send_alert(error_message,alert_flag,sms_to_number,database_target):
             )
             client = Client(TWILIO_ACCOUNT_SID,TWILIO_AUTH_TOKEN)
             message = client.messages.create(
-                    messaging_service_sid= MESSAGE_SERVICE_SID,
+                    messaging_service_sid= MESSAGING_SERVICE_SID,
                     to= sms_to_number,
                     body= error_message
                     )

@@ -1,0 +1,30 @@
+# Dependencies for the APRS_notify Lambda functions.
+# Target runtime: AWS Lambda python3.12
+#
+# Build the deployment package / layer with explicit wheel targeting.
+# twilio pulls in aiohttp, yarl, multidict, frozenlist, propcache and
+# charset-normalizer, which are all compiled C extensions, so wheels MUST be
+# built for the Lambda platform - a plain "pip install -t" on macOS or Windows
+# produces a package that fails to import once deployed.
+#
+#   pip install -r requirements.txt --target ./package \
+#       --implementation cp --python-version 3.12 \
+#       --platform manylinux2014_x86_64 --only-binary=:all:
+#
+# Use --platform manylinux2014_aarch64 instead if the function runs on arm64/Graviton.
+
+twilio==9.11.1
+
+# Notes on what ends up in the package:
+#
+# boto3 / botocore are provided by the python3.12 runtime and are deliberately
+# not pinned here - bundling them only bloats the package.
+#
+# urllib3 IS bundled, transitively, as a dependency of requests (itself a twilio
+# dependency), and resolves to 2.x on Python 3.12. The deployment package takes
+# priority over the runtime's site-packages on sys.path, so this shadows the
+# runtime's copy. That is safe: botocore accepts urllib3 !=2.2.0,<3, and
+# APRS_notify.py uses only PoolManager / .request() / .data / .status / .clear(),
+# which are unchanged between urllib3 1.26 and 2.x.
+#
+# For local testing, also: pip install boto3
